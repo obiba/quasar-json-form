@@ -76,7 +76,7 @@ export default defineComponent({
 
     const {
       isVisible, isEnabled, isReadonly, rootClass, options, config, label,
-      minValue, maxValue, hasError, errorMessage, validationMessage, renderHeader, renderHint, formText,
+      minValue, maxValue, hasError, errorMessage, validationMessage, renderHeader, titleAttrs, renderHint, formText,
     } = useControlProperties(control)
 
     const fileInputRef = ref<HTMLInputElement | null>(null)
@@ -445,7 +445,7 @@ export default defineComponent({
         children.push(renderHint())
       }
 
-      return h('div', { class: ['q-input-field q-file-upload-renderer', rootClass.value] }, children)
+      return h('div', { role: 'group', ...titleAttrs.value, class: ['q-input-field q-file-upload-renderer', rootClass.value] }, children)
     }
   },
 })

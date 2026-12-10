@@ -9,6 +9,8 @@ import { omitOptions } from '../utils/options'
 import { renderMarkdown, renderMarkdownInline } from '../utils/markdown'
 import { fillPlaceholders, renderPlaceholders } from '../utils/placeholders'
 
+let titleCount = 0
+
 export interface SelectOption {
   label: string
   value: any
@@ -136,6 +138,8 @@ export interface ControlPropertiesReturn {
   formMarkdown: (text: string, render: (text: string) => string) => string
   /** the title (inline markdown, with the required mark) as a `div.q-form-title`, or null */
   renderTitle: () => VNode | null
+  /** `{ 'aria-labelledby' }` pointing at the title, empty when there is none: the accessible name of the input */
+  titleAttrs: ComputedRef<Record<string, string>>
   /** the description (markdown) as a `div.q-form-description`, or null */
   renderDescription: () => VNode | null
   /** the title and the description, to display above the control */
@@ -360,9 +364,14 @@ export function useControlProperties(control: Ref<any>): ControlPropertiesReturn
     return formText(label.value) + (title.value ? '' : requiredMark.value)
   })
 
+  // id of the title, so that the input can be labelled by it (screen readers)
+  const titleId = `q-form-title-${++titleCount}`
+  const titleAttrs = computed<Record<string, string>>((): Record<string, string> => (title.value ? { 'aria-labelledby': titleId } : {}))
+
   const renderTitle = (): VNode | null => {
     if (!title.value) return null
     return h('div', {
+      id: titleId,
       class: ['q-form-title', control.value.uischema.titleClass],
       innerHTML: formMarkdown(title.value, renderMarkdownInline) + requiredMark.value,
     })
@@ -532,6 +541,7 @@ export function useControlProperties(control: Ref<any>): ControlPropertiesReturn
     renderTitle,
     renderDescription,
     renderHeader,
+    titleAttrs,
     renderHint,
     hintSlot,
     validationMessage,
