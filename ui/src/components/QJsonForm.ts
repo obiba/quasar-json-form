@@ -342,10 +342,10 @@ export default defineComponent({
     // clear their own value when their own rule hides them, but the controls
     // of a hidden layout are unmounted and the disabled ones stay mounted
     // without clearing, so the paths newly hidden are removed from the data here.
+    const withoutNewlyHidden = (data: any, paths: string[], previous: string[]): any =>
+      paths.filter((path) => !previous.includes(path)).reduce((acc, path) => unsetDataPath(acc, path), data)
     watch(hiddenPaths, (paths, previous) => {
-      const newlyHidden = paths.filter((path) => !previous.includes(path))
-      if (newlyHidden.length === 0) return
-      const data = newlyHidden.reduce((acc, path) => unsetDataPath(acc, path), currentData.value)
+      const data = withoutNewlyHidden(currentData.value, paths, previous)
       if (data === currentData.value) return
       currentData.value = data
       emit('update:modelValue', data)
@@ -363,9 +363,14 @@ export default defineComponent({
     const allErrors = computed<ErrorObject[]>(() => [...visibleAjvErrors.value, ...filterHiddenErrors(registry.errors.value, hiddenPaths.value)])
     watch(allErrors, (errors) => emit('update:errors', errors))
 
+    // A change that hides fields is emitted without their values: emitting it
+    // first and clearing after, the parent echo of the first emit (v-model)
+    // would come back after the clear and restore the hidden values.
     const onChange = (event: any) => {
+      const previous = hiddenPaths.value
       currentData.value = event.data
-      emit('update:modelValue', event.data)
+      currentData.value = withoutNewlyHidden(event.data, hiddenPaths.value, previous)
+      emit('update:modelValue', currentData.value)
       ajvErrors.value = event.errors || []
     }
 
