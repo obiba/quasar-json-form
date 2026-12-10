@@ -265,4 +265,33 @@ describe('hidden fields are cleared: v-model parent', () => {
     expect(model.value).toEqual({ nature: [] })
     wrapper.unmount()
   })
+
+  it('a field hidden by the clearing of another one', async () => {
+    const schema = {
+      type: 'object',
+      properties: {
+        nature: { type: 'array', items: { type: 'string', enum: ['IF', 'OTHER'] }, uniqueItems: true },
+        a: { type: 'string' },
+        b: { type: 'string' },
+      },
+    }
+    const uischema = {
+      type: 'VerticalLayout',
+      elements: [
+        { type: 'Control', scope: '#/properties/nature', options: { format: 'checkbox' } },
+        { type: 'Group', label: 'IF', rules: { visible: 'contains(nature, "IF")' }, elements: [{ type: 'Control', scope: '#/properties/a' }] },
+        { type: 'Group', label: 'B', rules: { visible: 'a == "x"' }, elements: [{ type: 'Control', scope: '#/properties/b' }] },
+      ],
+    }
+    const model = ref<any>({ nature: ['IF'], a: 'x', b: 'b' })
+    const Parent = defineComponent({
+      setup: () => () => h(QJsonForm as any, { schema, uischema, modelValue: model.value, 'onUpdate:modelValue': (d: any) => { model.value = d } }),
+    })
+    const wrapper = mount(Parent, { global: { plugins: [Quasar, createTestI18n()] }, attachTo: document.body })
+    await flush(5)
+    await wrapper.findAll('.q-checkbox')[0]!.trigger('click')
+    await flush(10)
+    expect(model.value).toEqual({ nature: [] })
+    wrapper.unmount()
+  })
 })

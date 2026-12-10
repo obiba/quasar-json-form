@@ -365,12 +365,17 @@ export default defineComponent({
 
     // A change that hides fields is emitted without their values: emitting it
     // first and clearing after, the parent echo of the first emit (v-model)
-    // would come back after the clear and restore the hidden values.
+    // would come back after the clear and restore the hidden values. Repeated
+    // until stable: a cleared value may hide other fields (each pass removes
+    // values, so it ends).
     const onChange = (event: any) => {
       const previous = hiddenPaths.value
-      currentData.value = event.data
-      currentData.value = withoutNewlyHidden(event.data, hiddenPaths.value, previous)
-      emit('update:modelValue', currentData.value)
+      let data = event.data
+      do {
+        currentData.value = data
+        data = withoutNewlyHidden(data, hiddenPaths.value, previous)
+      } while (data !== currentData.value)
+      emit('update:modelValue', data)
       ajvErrors.value = event.errors || []
     }
 
