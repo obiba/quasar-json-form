@@ -1,6 +1,6 @@
 {
   "name": "@obiba/quasar-ui-json-form",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "Yannick Marcon <yannick.marcon@obiba.org>",
   "description": "Quasar components for JSON Forms",
   "license": "MIT",
