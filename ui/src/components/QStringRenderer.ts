@@ -93,12 +93,13 @@ export default defineComponent({
         return null
       }
 
+      const inputProps = omitOptions(options.value, [...RENDERER_OPTION_KEYS, 'class'])
       const errors = [errorMessage.value, ...wordErrors.value].filter((e) => e && e.length > 0)
 
       return h('div', { class: ['q-input-field q-string-renderer', rootClass.value] }, [
         ...renderHeader(),
         h(QInput, {
-          ...omitOptions(options.value, [...RENDERER_OPTION_KEYS, 'class']),
+          ...inputProps,
           modelValue: control.value.data,
           'onUpdate:modelValue': onChange,
           ...titleAttrs.value,
@@ -111,7 +112,7 @@ export default defineComponent({
           type: inputType.value,
           counter: wordCounter.value !== undefined,
           // read-only: the whole text, not a scrolling box of `rows` lines
-          autogrow: isReadonly.value && inputType.value === 'textarea',
+          autogrow: inputProps.autogrow ?? (isReadonly.value && inputType.value === 'textarea'),
         }, {
           ...hintSlot.value,
           ...(wordCounter.value !== undefined ? { counter: () => wordCounter.value } : {}),

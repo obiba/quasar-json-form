@@ -163,7 +163,7 @@ export default defineComponent({
           error: props.error,
           errorMessage: props.errorMessage,
           disable: props.disable,
-        }, slots.hint ? { hint: slots.hint } : {})
+        }, { hint: slots.hint, label: slots.label })
 
       return h('div', { class: 'q-markdown-editor' }, [toolbar, body])
     }

@@ -14,7 +14,7 @@ export default defineComponent({
 
     // Use the generic control rules composable
     const {
-      isVisible, isEnabled, isReadonly, inputLabel, rootClass, hasError, errorMessage, options, renderHeader, titleAttrs, renderHint,
+      isVisible, isEnabled, isReadonly, inputLabel, rootClass, hasError, errorMessage, options, renderHeader, titleAttrs, renderHint, hintSlot,
     } = useControlProperties(control)
 
     watch(
@@ -44,12 +44,13 @@ export default defineComponent({
           // read-only: no change handler, the toggle keeps its value
           'onUpdate:modelValue': isReadonly.value ? undefined : onChange,
           ...titleAttrs.value,
-          label: inputLabel.value,
+          // with a title, the label slot carries the id that aria-labelledby references
+          label: hintSlot.value.label ? undefined : inputLabel.value,
           error: hasError.value,
           errorMessage: errorMessage.value,
           required: control.value.required,
           disable: !isEnabled.value && !isReadonly.value,
-        }),
+        }, hintSlot.value.label ? { default: hintSlot.value.label } : undefined),
         renderHint(),
       ])
     }

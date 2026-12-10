@@ -37,6 +37,35 @@ describe('accessibility and read-only texts', () => {
     wrapper.unmount()
   })
 
+  it('names the inputs after their title and their label', async () => {
+    const schema = {
+      type: 'object',
+      properties: {
+        weight: { type: 'number', title: 'Weight' },
+        smoker: { type: 'boolean', title: 'Do you smoke?' },
+        bio: { type: 'object', format: 'obibaSimpleMde', title: 'Bio' },
+      },
+    }
+    const uischema = {
+      type: 'VerticalLayout',
+      elements: [
+        { type: 'Control', scope: '#/properties/weight', label: 'kg' },
+        { type: 'Control', scope: '#/properties/smoker', label: 'Yes' },
+        { type: 'Control', scope: '#/properties/bio' },
+      ],
+    }
+    const wrapper = mountForm({ schema, uischema, modelValue: {} })
+    await flush()
+    const nameOf = (selector: string) => {
+      const ids = wrapper.find(selector).attributes('aria-labelledby')
+      return ids?.split(' ').map((id) => wrapper.find(`#${id}`).text()).join(' ')
+    }
+    expect(nameOf('.q-number-renderer input')).toBe('Weight kg')
+    expect(nameOf('.q-toggle-renderer [aria-labelledby]')).toBe('Do you smoke? Yes')
+    expect(nameOf('.q-localized-string-renderer textarea')).toBe('Bio')
+    wrapper.unmount()
+  })
+
   it('grows a read-only textarea to its content', async () => {
     const schema = { type: 'object', properties: { summary: { type: 'string', title: 'Summary' } } }
     const uischema = { type: 'Control', scope: '#/properties/summary', options: { rows: 3 } }
@@ -48,6 +77,10 @@ describe('accessibility and read-only texts', () => {
     await flush()
     expect(read.find('.q-textarea').classes()).toContain('q-textarea--autogrow')
     read.unmount()
+    const author = mountForm({ schema, uischema: { ...uischema, options: { rows: 3, autogrow: true } }, modelValue: { summary: 'x' } })
+    await flush()
+    expect(author.find('.q-textarea').classes()).toContain('q-textarea--autogrow')
+    author.unmount()
   })
 
   it('does not show the regular expression of a pattern error', async () => {

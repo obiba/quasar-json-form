@@ -138,7 +138,7 @@ export interface ControlPropertiesReturn {
   formMarkdown: (text: string, render: (text: string) => string) => string
   /** the title (inline markdown, with the required mark) as a `div.q-form-title`, or null */
   renderTitle: () => VNode | null
-  /** `{ 'aria-labelledby' }` pointing at the title, empty when there is none: the accessible name of the input */
+  /** `{ 'aria-labelledby' }` pointing at the title (and the label, if any), empty when there is no title: the accessible name of the input */
   titleAttrs: ComputedRef<Record<string, string>>
   /** the description (markdown) as a `div.q-form-description`, or null */
   renderDescription: () => VNode | null
@@ -146,7 +146,7 @@ export interface ControlPropertiesReturn {
   renderHeader: () => VNode[]
   /** the hint (markdown) as a `div.q-form-hint`, or null, to display after the component */
   renderHint: () => VNode | null
-  /** `{ hint }` slot of a Quasar field (QInput, QSelect...) rendering the hint, empty when there is none */
+  /** `{ hint, label }` slots of a Quasar field (QInput, QSelect...): the hint, and the label with the id referenced by titleAttrs */
   hintSlot: ComputedRef<Record<string, () => VNode | null>>
   /**
    * Message of a renderer-level validator: the control `options.validationMessage[name]`
@@ -365,8 +365,13 @@ export function useControlProperties(control: Ref<any>): ControlPropertiesReturn
   })
 
   // id of the title, so that the input can be labelled by it (screen readers)
+  // with a label as well, the input is labelled by both (the label slot of hintSlot carries labelId)
   const titleId = `q-form-title-${++titleCount}`
-  const titleAttrs = computed<Record<string, string>>((): Record<string, string> => (title.value ? { 'aria-labelledby': titleId } : {}))
+  const labelId = `q-form-label-${titleCount}`
+  const titleAttrs = computed<Record<string, string>>((): Record<string, string> => {
+    if (!title.value) return {}
+    return { 'aria-labelledby': inputLabel.value ? `${titleId} ${labelId}` : titleId }
+  })
 
   const renderTitle = (): VNode | null => {
     if (!title.value) return null
@@ -400,6 +405,7 @@ export function useControlProperties(control: Ref<any>): ControlPropertiesReturn
   const hintSlot = computed<Record<string, () => VNode | null>>(() => {
     const slots: Record<string, () => VNode | null> = {}
     if (hint.value) slots.hint = renderHint
+    if (title.value && inputLabel.value) slots.label = () => h('span', { id: labelId }, inputLabel.value)
     return slots
   })
 
