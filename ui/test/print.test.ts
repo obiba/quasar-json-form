@@ -93,6 +93,30 @@ describe('print copy of the values', () => {
     wrapper.unmount()
   })
 
+  it('prints no copy of a masked value, which keeps its field box as formatted on screen', async () => {
+    const wrapper = mountForm({
+      schema,
+      uischema: {
+        type: 'VerticalLayout',
+        elements: [
+          { type: 'Control', scope: '#/properties/notes', options: { mask: '### ### ## ##', unmaskedValue: true } },
+          { type: 'Control', scope: '#/properties/name', options: { mask: '###' } },
+          { type: 'Control', scope: '#/properties/email' },
+        ],
+      },
+      languages: ['en'],
+      modelValue: { notes: '0791234567', name: { en: '123' }, email: 'joe@example.org' },
+    })
+    await flush()
+    const renderers = wrapper.findAll('.q-string-renderer')
+    expect(renderers[0]!.find('.q-print-value').exists()).toBe(false)
+    expect(renderers[0]!.classes()).not.toContain('q-input-field--printed')
+    expect((renderers[0]!.find('input').element as HTMLInputElement).value).toBe('079 123 45 67')
+    expect(wrapper.find('.q-localized-string-renderer .q-print-value').exists()).toBe(false)
+    expect(texts(wrapper, '.q-string-renderer')).toEqual(['joe@example.org'])
+    wrapper.unmount()
+  })
+
   it('skips the missing languages of a localized string', async () => {
     const wrapper = mountForm({ schema, uischema, languages: ['en', 'fr'], modelValue: { name: { fr: 'Bonjour' } } })
     await flush()

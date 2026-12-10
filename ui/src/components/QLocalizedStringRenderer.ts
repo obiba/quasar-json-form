@@ -10,7 +10,7 @@ import { useReportedErrors } from '../composables/useFormErrors'
 import { LOCALE_KEY } from '../composables/keys'
 import { omitOptions, RENDERER_OPTION_KEYS } from '../utils/options'
 import QMarkdownEditor from './QMarkdownEditor'
-import { PRINTED_CLASS, renderPrintValue, withAffixes } from '../utils/print'
+import { PRINTED_CLASS, hasMask, renderPrintValue, withAffixes } from '../utils/print'
 
 const isBlank = (value: any): boolean => value === undefined || value === null || value === ''
 
@@ -168,8 +168,8 @@ export default defineComponent({
           ...(toggle ? { append: () => toggle } : {}),
         })
 
-      // every language in print, not only the selected one (markdown: the editor as on screen)
-      const printValue = isMarked.value
+      // every language in print, not only the selected one (markdown, mask: the field as on screen)
+      const printValue = isMarked.value || hasMask(inputProps)
         ? null
         : renderPrintValue(inputLabel.value, languages.value
           .filter((language) => !isBlank(data.value[language.code]))

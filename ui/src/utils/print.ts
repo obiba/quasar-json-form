@@ -22,6 +22,15 @@ export function withAffixes(text: string, prefix?: unknown, suffix?: unknown): s
 }
 
 /**
+ * Whether the input formats its value with a QInput `mask`: the print copy would show the raw value,
+ * so the field box is printed instead.
+ */
+export function hasMask(inputProps: Record<string, unknown>): boolean {
+  const mask = inputProps.mask
+  return mask !== undefined && mask !== null && mask !== ''
+}
+
+/**
  * Print-only copy of a text value. An input prints at its screen size: a textarea is clipped at its
  * `rows`, a single line is cut at the field width. This block holds the whole text, wrapped; it is
  * hidden on screen, and in print it replaces the field box of the control (QJsonForm.sass).

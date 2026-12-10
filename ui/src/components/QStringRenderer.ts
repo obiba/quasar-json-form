@@ -9,7 +9,7 @@ import { useFormI18n } from '../composables/useFormI18n'
 import { useReportedErrors } from '../composables/useFormErrors'
 import { omitOptions, RENDERER_OPTION_KEYS } from '../utils/options'
 import { countWords, isWithinWordLimit, parseWordLimit } from '../utils/words'
-import { PRINTED_CLASS, renderPrintValue, withAffixes } from '../utils/print'
+import { PRINTED_CLASS, hasMask, renderPrintValue, withAffixes } from '../utils/print'
 
 
 export default defineComponent({
@@ -97,9 +97,9 @@ export default defineComponent({
       const inputProps = omitOptions(options.value, [...RENDERER_OPTION_KEYS, 'class'])
       const errors = [errorMessage.value, ...wordErrors.value].filter((e) => e && e.length > 0)
 
-      // the whole text in print, never a password
+      // the whole text in print, never a password; a masked value prints in its field box, as formatted on screen
       const value = control.value.data
-      const printValue = inputType.value === 'password' || value === undefined || value === null || value === ''
+      const printValue = inputType.value === 'password' || hasMask(inputProps) || value === undefined || value === null || value === ''
         ? null
         : renderPrintValue(inputLabel.value, [{ text: withAffixes(String(value), inputProps.prefix, inputProps.suffix) }])
 
