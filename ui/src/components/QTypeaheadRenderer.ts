@@ -26,7 +26,7 @@ export default defineComponent({
     const control = controlResult.control
 
     const {
-      isVisible, isEnabled, isReadonly, inputLabel, rootClass, hasError, errorMessage, options, renderHeader, hintSlot,
+      isVisible, isEnabled, isReadonly, inputLabel, rootClass, hasError, errorMessage, options, renderHeader, titleAttrs, hintSlot,
     } = useControlProperties(control)
 
     const allOptions = computed<SelectOption[]>(() => {
@@ -84,6 +84,7 @@ export default defineComponent({
           class: 'q-typeahead',
           modelValue: control.value.data ?? (isMultiple.value ? [] : null),
           'onUpdate:modelValue': onChange,
+          ...titleAttrs.value,
           label: inputLabel.value,
           options: filtered.value,
           onFilter,

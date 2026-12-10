@@ -22,7 +22,7 @@ export default defineComponent({
     const control = controlResult.control
 
     const {
-      isVisible, isEnabled, isReadonly, inputLabel, rootClass, hasError, errorMessage, options, renderHeader, hintSlot,
+      isVisible, isEnabled, isReadonly, inputLabel, rootClass, hasError, errorMessage, options, renderHeader, titleAttrs, hintSlot,
     } = useControlProperties(control)
 
     const dateValue = computed(() => control.value.data || '')
@@ -65,6 +65,7 @@ export default defineComponent({
         ...omitOptions(options.value, ['class']),
         modelValue: dateValue.value,
         'onUpdate:modelValue': onChange,
+        ...titleAttrs.value,
         label: inputLabel.value,
         error: hasError.value,
         errorMessage: errorMessage.value,

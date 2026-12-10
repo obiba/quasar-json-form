@@ -73,7 +73,7 @@ export default defineComponent({
 
     const {
       isVisible, isEnabled, isReadonly, rootClass, hasError, errorMessage, options, selectOptions,
-      maxValue, clearInvalidSelection, renderHeader, renderHint,
+      maxValue, clearInvalidSelection, renderHeader, titleAttrs, renderHint,
     } = useControlProperties(control)
 
     const { t, translate } = useFormI18n()
@@ -337,7 +337,7 @@ export default defineComponent({
           : renderHint(),
       )
 
-      return h('div', { class: ['q-input-field q-images-renderer', rootClass.value] }, children)
+      return h('div', { role: 'group', ...titleAttrs.value, class: ['q-input-field q-images-renderer', rootClass.value] }, children)
     }
   },
 })

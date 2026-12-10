@@ -24,7 +24,7 @@ export default defineComponent({
     // Use the generic control rules composable
     const {
       isVisible, isEnabled, isReadonly, inputLabel, rootClass, hasError, errorMessage, options, validationMessage,
-      renderHeader, hintSlot,
+      renderHeader, titleAttrs, hintSlot,
     } = useControlProperties(control)
 
     // schema `format` values that map to an HTML input type; anything else is plain text
@@ -93,14 +93,16 @@ export default defineComponent({
         return null
       }
 
+      const inputProps = omitOptions(options.value, [...RENDERER_OPTION_KEYS, 'class'])
       const errors = [errorMessage.value, ...wordErrors.value].filter((e) => e && e.length > 0)
 
       return h('div', { class: ['q-input-field q-string-renderer', rootClass.value] }, [
         ...renderHeader(),
         h(QInput, {
-          ...omitOptions(options.value, [...RENDERER_OPTION_KEYS, 'class']),
+          ...inputProps,
           modelValue: control.value.data,
           'onUpdate:modelValue': onChange,
+          ...titleAttrs.value,
           label: inputLabel.value,
           error: hasError.value || wordErrors.value.length > 0,
           errorMessage: errors.join('; '),
@@ -109,6 +111,8 @@ export default defineComponent({
           readonly: isReadonly.value,
           type: inputType.value,
           counter: wordCounter.value !== undefined,
+          // read-only: the whole text, not a scrolling box of `rows` lines
+          autogrow: inputProps.autogrow ?? (isReadonly.value && inputType.value === 'textarea'),
         }, {
           ...hintSlot.value,
           ...(wordCounter.value !== undefined ? { counter: () => wordCounter.value } : {}),

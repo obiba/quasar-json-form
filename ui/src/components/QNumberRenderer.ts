@@ -15,7 +15,7 @@ export default defineComponent({
 
     // Use the generic control rules composable
     const {
-      isVisible, isEnabled, isReadonly, inputLabel, rootClass, hasError, errorMessage, options, renderHeader, hintSlot,
+      isVisible, isEnabled, isReadonly, inputLabel, rootClass, hasError, errorMessage, options, renderHeader, titleAttrs, hintSlot,
     } = useControlProperties(control)
 
     watch(
@@ -45,6 +45,7 @@ export default defineComponent({
           modelValue: control.value.data,
           type: 'number',
           'onUpdate:modelValue': onChange,
+          ...titleAttrs.value,
           label: inputLabel.value,
           error: hasError.value,
           errorMessage: errorMessage.value,

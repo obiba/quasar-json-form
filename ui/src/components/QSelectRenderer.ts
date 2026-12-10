@@ -16,7 +16,7 @@ export default defineComponent({
     // Use the generic control rules composable
     const {
       isVisible, isEnabled, isReadonly, inputLabel, rootClass, hasError, errorMessage, options, selectOptions,
-      clearInvalidSelection, renderHeader, hintSlot,
+      clearInvalidSelection, renderHeader, titleAttrs, hintSlot,
     } = useControlProperties(control)
 
     const isMultiple = computed(() => {
@@ -57,6 +57,7 @@ export default defineComponent({
           ...omitOptions(options.value, ['class']),
           modelValue: control.value.data,
           'onUpdate:modelValue': onChange,
+          ...titleAttrs.value,
           label: inputLabel.value,
           options: selectOptions.value,
           error: hasError.value,

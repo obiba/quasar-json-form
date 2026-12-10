@@ -19,7 +19,7 @@ export default defineComponent({
     const control = controlResult.control
 
     const {
-      isVisible, isEnabled, isReadonly, inputLabel, hasError, errorMessage, rootClass, options, renderHeader, hintSlot,
+      isVisible, isEnabled, isReadonly, inputLabel, hasError, errorMessage, rootClass, options, renderHeader, titleAttrs, hintSlot,
     } = useControlProperties(control)
 
     watch(
@@ -40,7 +40,7 @@ export default defineComponent({
         return null
       }
 
-      return h('div', { class: ['q-input-field q-markdown-renderer', rootClass.value] }, [
+      return h('div', { role: 'group', ...titleAttrs.value, class: ['q-input-field q-markdown-renderer', rootClass.value] }, [
         ...renderHeader(),
         h(QMarkdownEditor, {
           modelValue: control.value.data,

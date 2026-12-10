@@ -14,7 +14,7 @@ export default defineComponent({
     const control = controlResult.control
 
     // Use the generic control rules composable
-    const { isVisible, isEnabled, isReadonly, rootClass, options, selectOptions, clearInvalidSelection, hasError, errorMessage, renderHeader, renderHint } =
+    const { isVisible, isEnabled, isReadonly, rootClass, options, selectOptions, clearInvalidSelection, hasError, errorMessage, renderHeader, titleAttrs, renderHint } =
       useControlProperties(control)
 
     const isMultiple = computed(() => {
@@ -92,7 +92,7 @@ export default defineComponent({
         children.push(renderHint())
       }
 
-      return h('div', { class: ['q-input-field q-options-renderer', rootClass.value] }, children)
+      return h('div', { role: 'group', ...titleAttrs.value, class: ['q-input-field q-options-renderer', rootClass.value] }, children)
     }
   },
 })

@@ -63,7 +63,7 @@ export default defineComponent({
 
     const {
       isVisible, isEnabled, isReadonly, title, inputLabel, rootClass, hasError, errorMessage, options, config,
-      renderHeader, renderHint, formText,
+      renderHeader, titleAttrs, renderHint, formText,
     } = useControlProperties(control)
 
     const { translate } = useFormI18n()
@@ -401,7 +401,7 @@ export default defineComponent({
           : renderHint(),
       )
 
-      return h('div', { class: ['q-input-field q-geo-renderer', rootClass.value] }, children)
+      return h('div', { role: 'group', ...titleAttrs.value, class: ['q-input-field q-geo-renderer', rootClass.value] }, children)
     }
   },
 })

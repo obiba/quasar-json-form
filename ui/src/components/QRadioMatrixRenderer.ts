@@ -71,7 +71,7 @@ export default defineComponent({
     const control = controlResult.control
 
     const {
-      isVisible, isEnabled, isReadonly, rootClass, options, hasError, errorMessage, validationMessage, renderHeader, renderHint,
+      isVisible, isEnabled, isReadonly, rootClass, options, hasError, errorMessage, validationMessage, renderHeader, titleAttrs, renderHint,
     } = useControlProperties(control)
 
     const values = computed<MatrixValue[]>(() => normalizeValues(options.value.values ?? (control.value.schema as any).values))
@@ -174,7 +174,7 @@ export default defineComponent({
         children.push(renderHint())
       }
 
-      return h('div', { class: ['q-input-field q-radio-matrix-renderer', rootClass.value] }, children)
+      return h('div', { role: 'group', ...titleAttrs.value, class: ['q-input-field q-radio-matrix-renderer', rootClass.value] }, children)
     }
   },
 })

@@ -21,7 +21,7 @@ export default defineComponent({
     const control = controlResult.control
 
     // Use the generic control rules composable
-    const { isVisible, isEnabled, isReadonly, rootClass, hasError, errorMessage, options, renderHeader, renderHint } =
+    const { isVisible, isEnabled, isReadonly, rootClass, hasError, errorMessage, options, renderHeader, titleAttrs, renderHint } =
       useControlProperties(control)
 
     watch(
@@ -43,7 +43,7 @@ export default defineComponent({
         return null
       }
 
-      return h('div', { class: ['q-input-field q-slider-renderer q-mt-md', rootClass.value] }, [
+      return h('div', { role: 'group', ...titleAttrs.value, class: ['q-input-field q-slider-renderer q-mt-md', rootClass.value] }, [
         ...renderHeader(),
         h(QSlider, {
           // the bounds of the schema, unless the options set them

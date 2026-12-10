@@ -28,7 +28,7 @@ export default defineComponent({
     const control = controlResult.control
 
     const {
-      isVisible, isEnabled, isReadonly, inputLabel, rootClass, hasError, errorMessage, options, config, renderHeader, hintSlot,
+      isVisible, isEnabled, isReadonly, inputLabel, rootClass, hasError, errorMessage, options, config, renderHeader, titleAttrs, hintSlot,
     } = useControlProperties(control)
 
     // raw value or ref
@@ -91,6 +91,7 @@ export default defineComponent({
           class: 'q-countries-select',
           modelValue: control.value.data ?? (isMultiple.value ? [] : null),
           'onUpdate:modelValue': onChange,
+          ...titleAttrs.value,
           label: inputLabel.value,
           options: filtered.value,
           onFilter,

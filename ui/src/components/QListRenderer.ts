@@ -22,7 +22,7 @@ export default defineComponent({
     const control = controlResult.control
 
     // Use the generic control rules composable
-    const { isVisible, isEnabled, isReadonly, rootClass, maxValue, minValue, hasError, errorMessage, options, renderHeader, renderHint } =
+    const { isVisible, isEnabled, isReadonly, rootClass, maxValue, minValue, hasError, errorMessage, options, renderHeader, titleAttrs, renderHint } =
       useControlProperties(control)
 
     // Dialog state for confirming item removal
@@ -226,6 +226,8 @@ export default defineComponent({
       }
 
       return h('div', {
+        role: 'group',
+        ...titleAttrs.value,
         class: ['q-input-field q-list-renderer', rootClass.value],
       }, [
         ...renderHeader(),

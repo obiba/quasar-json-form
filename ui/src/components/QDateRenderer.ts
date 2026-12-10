@@ -48,7 +48,7 @@ export default defineComponent({
 
     const {
       isVisible, isEnabled, isReadonly, inputLabel, rootClass, hasError, errorMessage, options, minValue, maxValue, validationMessage,
-      renderHeader, hintSlot,
+      renderHeader, titleAttrs, hintSlot,
     } = useControlProperties(control)
 
     const dateOptions = computed<Record<string, any>>(() => {
@@ -228,6 +228,7 @@ export default defineComponent({
         ...omitOptions(options.value, [...RENDERER_OPTION_KEYS, 'class']),
         modelValue: dateValue.value,
         'onUpdate:modelValue': onChange,
+        ...titleAttrs.value,
         label: inputLabel.value,
         error: hasError.value || rangeErrors.value.length > 0,
         errorMessage: errors.join('; '),

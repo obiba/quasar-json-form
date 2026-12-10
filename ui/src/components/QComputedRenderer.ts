@@ -17,7 +17,7 @@ export default defineComponent({
     const control = controlResult.control
 
     // Use the generic control rules composable
-    const { isVisible, computeValue, rootClass, renderHeader, renderHint } = useControlProperties(control)
+    const { isVisible, computeValue, rootClass, renderHeader, titleAttrs, renderHint } = useControlProperties(control)
 
     onMounted(() => {
       // Initialize computed value on mount
@@ -69,6 +69,8 @@ export default defineComponent({
       children.push(renderHint())
 
       return h('div', {
+        role: 'group',
+        ...titleAttrs.value,
         class: ['q-computed-renderer', rootClass.value],
       }, children)
     }

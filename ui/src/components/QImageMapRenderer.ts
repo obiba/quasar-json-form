@@ -86,7 +86,7 @@ export default defineComponent({
 
     const {
       isVisible, isEnabled, isReadonly, inputLabel, title, rootClass, hasError, errorMessage, options, selectOptions,
-      maxValue, clearInvalidSelection, renderHeader, renderHint, hintSlot, formText,
+      maxValue, clearInvalidSelection, renderHeader, titleAttrs, renderHint, hintSlot, formText,
     } = useControlProperties(control)
 
     /** accessible name of the image and the overlay: the label, else the title */
@@ -315,6 +315,7 @@ export default defineComponent({
         class: 'q-image-map__select',
         modelValue: control.value.data,
         'onUpdate:modelValue': onChange,
+        ...titleAttrs.value,
         label: inputLabel.value,
         options: selectOptions.value,
         error: hasError.value,

@@ -34,7 +34,7 @@ export default defineComponent({
 
     const {
       isVisible, isEnabled, isReadonly, inputLabel, hasError, errorMessage, rootClass, options, languages, validationMessage,
-      renderHeader, hintSlot,
+      renderHeader, titleAttrs, hintSlot,
     } = useControlProperties(control)
 
     // Language displayed, shared with the other localized controls of the form
@@ -142,7 +142,7 @@ export default defineComponent({
           disable: !isEnabled.value && !isReadonly.value,
           error,
           errorMessage: errors.join('; '),
-          inputProps,
+          inputProps: { ...inputProps, ...titleAttrs.value },
         }, {
           ...hintSlot.value,
           ...(toggle ? { toolbar: () => [toggle] } : {}),
@@ -152,6 +152,7 @@ export default defineComponent({
           class: 'q-localized-string',
           modelValue: currentValue.value ?? '',
           'onUpdate:modelValue': (value: any) => onInput(currentLocale.value, value),
+          ...titleAttrs.value,
           label: inputLabel.value,
           error,
           errorMessage: errors.join('; '),
@@ -160,6 +161,7 @@ export default defineComponent({
           readonly: isReadonly.value,
           type: rows.value > 1 ? 'textarea' : 'text',
           rows: rows.value > 1 ? rows.value : undefined,
+          autogrow: inputProps.autogrow ?? (isReadonly.value && rows.value > 1),
         }, {
           ...hintSlot.value,
           ...(toggle ? { append: () => toggle } : {}),
