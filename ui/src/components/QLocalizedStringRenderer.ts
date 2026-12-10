@@ -10,6 +10,7 @@ import { useReportedErrors } from '../composables/useFormErrors'
 import { LOCALE_KEY } from '../composables/keys'
 import { omitOptions, RENDERER_OPTION_KEYS } from '../utils/options'
 import QMarkdownEditor from './QMarkdownEditor'
+import { PRINTED_CLASS, hasMask, renderPrintValue, withAffixes } from '../utils/print'
 
 const isBlank = (value: any): boolean => value === undefined || value === null || value === ''
 
@@ -167,7 +168,21 @@ export default defineComponent({
           ...(toggle ? { append: () => toggle } : {}),
         })
 
-      return h('div', { class: ['q-input-field q-localized-string-renderer', rootClass.value] }, [...renderHeader(), input])
+      // every language in print, not only the selected one (markdown, mask: the field as on screen)
+      const printValue = isMarked.value || hasMask(inputProps)
+        ? null
+        : renderPrintValue(inputLabel.value, languages.value
+          .filter((language) => !isBlank(data.value[language.code]))
+          .map((language) => ({
+            language: languages.value.length > 1 ? language.label : undefined,
+            text: withAffixes(String(data.value[language.code]), inputProps.prefix, inputProps.suffix),
+          })))
+
+      return h('div', { class: ['q-input-field q-localized-string-renderer', printValue ? PRINTED_CLASS : null, rootClass.value] }, [
+        ...renderHeader(),
+        printValue,
+        input,
+      ])
     }
   },
 })

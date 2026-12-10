@@ -23,7 +23,8 @@ describe('control texts', () => {
     })
     await flush()
     const renderer = wrapper.find('.q-string-renderer')
-    expect(Array.from(renderer.element.children).map((e) => e.className.split(' ')[0])).toEqual(['q-form-title', 'q-form-description', 'q-field'])
+    // the print copy of the value (hidden on screen) sits under the texts, before the field box
+    expect(Array.from(renderer.element.children).map((e) => e.className.split(' ')[0])).toEqual(['q-form-title', 'q-form-description', 'q-print-value', 'q-field'])
     expect(renderer.find('.q-form-title.ttl').text()).toBe('Name *')
     expect(renderer.find('.q-form-description.dsc').html()).toContain('Your <em>full</em> name')
     expect(renderer.find('.q-field__label').text()).toBe('Full name')

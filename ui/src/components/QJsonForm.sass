@@ -66,6 +66,34 @@
 .q-localized-toggle
   align-self: center
 
+// Print copy of a text value (utils/print.ts): hidden on screen. In print it replaces the field box,
+// which would be clipped at the textarea rows or the field width and show the selected language only;
+// the copy holds the whole text, every language, prefix and suffix. The hint and the error messages
+// under the box are kept.
+.q-print-value
+  display: none
+@media print
+  // the copy is rendered before the field: under the title, then the hint and the errors of the field
+  // (its bottom area in the flow, not in the space reserved under the hidden box)
+  .q-input-field--printed > .q-field
+    padding-bottom: 0
+    .q-field__bottom
+      position: static
+      transform: none
+  .q-input-field--printed > .q-field > .q-field__inner > .q-field__control
+    display: none
+  .q-print-value
+    display: block
+    padding-bottom: 8px
+  .q-print-value__label
+    color: $grey-8
+    font-size: smaller
+  .q-print-value__text
+    white-space: pre-wrap
+    overflow-wrap: anywhere
+  .q-print-value__language
+    font-weight: bold
+
 // Radio matrix (QRadioMatrixRenderer)
 .q-radio-matrix
   th, td
