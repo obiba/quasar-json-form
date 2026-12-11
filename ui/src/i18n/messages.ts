@@ -187,6 +187,8 @@ const en: FormMessages = {
 
 const fr: FormMessages = {
   close: 'Fermer',
+  /** date fields: shown and typed in this format, stored in the field mask */
+  dateFormat: 'DD/MM/YYYY',
   error: {
     default: 'Cette valeur est invalide',
     required: 'Ce champ est requis',

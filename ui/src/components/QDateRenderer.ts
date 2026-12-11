@@ -71,6 +71,14 @@ export default defineComponent({
       return normalizeDateMask(dateOptions.value.dateFormat) || (isYearMonth.value ? 'YYYY-MM' : 'YYYY-MM-DD')
     })
 
+    // what the input shows and reads: the `dateFormat` message of the
+    // interface language (e.g. `DD/MM/YYYY` in French), else the mask
+    const displayMask = computed<string>(() => {
+      if (isYearMonth.value) return mask.value
+      const format = translate('dateFormat')
+      return format && format !== 'dateFormat' ? format : mask.value
+    })
+
     // Year / month references (ymdatepicker): sibling fields, then root fields
     const hasRefs = computed(() => !!(dateOptions.value.yearRef && dateOptions.value.monthRef))
 
@@ -118,7 +126,7 @@ export default defineComponent({
       }
     })
 
-    const formatBound = (d: Date): string => qdate.formatDate(d, mask.value)
+    const formatBound = (d: Date): string => qdate.formatDate(d, displayMask.value)
 
     // messages: `dateOptions.validationMessage` (angular-schema-form
     // datepicker convention), then the control `options.validationMessage`
@@ -132,7 +140,7 @@ export default defineComponent({
       const value = control.value.data
       if (value === undefined || value === null || value === '') return []
       const parsed = parseValue(value)
-      if (!parsed) return [dateMessage('dateInvalid', 'error.dateInvalid', { format: mask.value })]
+      if (!parsed) return [dateMessage('dateInvalid', 'error.dateInvalid', { format: displayMask.value })]
       const { min, max } = bounds.value
       const below = min !== undefined && parsed < startOfDay(min)
       const above = max !== undefined && parsed > endOfDay(max)
@@ -156,9 +164,25 @@ export default defineComponent({
     )
 
     const dateValue = computed(() => control.value.data || '')
+    // the value in the display format; an unparsable value (being typed) as is
+    const inputValue = computed(() => {
+      const parsed = parseValue(dateValue.value)
+      return parsed ? qdate.formatDate(parsed, displayMask.value) : dateValue.value
+    })
 
     const onChange = (value: any) => {
       controlResult.handleChange(control.value.path, value || undefined)
+    }
+
+    // typed text: stored in the mask once it is a complete date
+    const onInput = (value: any) => {
+      if (typeof value === 'string' && value.length > 0 && displayMask.value !== mask.value) {
+        const parsed = qdate.extractDate(value, displayMask.value)
+        if (!isNaN(parsed.getTime()) && qdate.formatDate(parsed, displayMask.value) === value) {
+          return onChange(qdate.formatDate(parsed, mask.value))
+        }
+      }
+      onChange(value)
     }
 
     const defaultRefDate = (): string | undefined => {
@@ -226,8 +250,8 @@ export default defineComponent({
 
       return h('div', { class: ['q-input-field q-date-renderer', rootClass.value] }, [...renderHeader(), h(QInput, {
         ...omitOptions(options.value, [...RENDERER_OPTION_KEYS, 'class']),
-        modelValue: dateValue.value,
-        'onUpdate:modelValue': onChange,
+        modelValue: inputValue.value,
+        'onUpdate:modelValue': onInput,
         ...titleAttrs.value,
         label: inputLabel.value,
         error: hasError.value || rangeErrors.value.length > 0,

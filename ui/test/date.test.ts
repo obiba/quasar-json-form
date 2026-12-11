@@ -57,6 +57,23 @@ describe('date renderer', () => {
     wrapper.unmount()
   })
 
+  it('shows and reads the date in the dateFormat of the language, stores it in the mask', async () => {
+    const schema = { type: 'object', properties: { d: { type: 'string', format: 'datepicker', title: 'D' } } }
+    const wrapper = mountForm({ schema, uischema: control('#/properties/d', { min: '2020-01-01' }), modelValue: { d: '2020-01-15' } }, { locale: 'fr', messages: { fr: { dateFormat: 'DD/MM/YYYY' } } })
+    await flush()
+    const input = wrapper.find('input')
+    expect((input.element as HTMLInputElement).value).toBe('15/01/2020')
+    await input.setValue('31/12/2019')
+    await flush()
+    expect(lastData(wrapper)).toEqual({ d: '2019-12-31' })
+    expect(wrapper.find('.q-field__messages').text()).toContain('01/01/2020')
+    await input.setValue('31/12')
+    await flush()
+    expect(lastData(wrapper)).toEqual({ d: '31/12' })
+    expect(wrapper.find('.q-field__messages').text()).toContain('DD/MM/YYYY')
+    wrapper.unmount()
+  })
+
   it('renders a year-month picker with a YYYY-MM value', async () => {
     const schema = { type: 'object', properties: { ym: { type: 'string', format: 'year-month', title: 'YM' } } }
     const wrapper = mountForm({ schema, modelValue: { ym: '2020-02' } })
