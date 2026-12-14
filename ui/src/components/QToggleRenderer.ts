@@ -46,12 +46,13 @@ export default defineComponent({
           ...titleAttrs.value,
           // with a title, the label slot carries the id that aria-labelledby references
           label: hintSlot.value.label ? undefined : inputLabel.value,
-          error: hasError.value,
-          errorMessage: errorMessage.value,
           required: control.value.required,
           disable: !isEnabled.value && !isReadonly.value,
         }, hintSlot.value.label ? { default: hintSlot.value.label } : undefined),
-        renderHint(),
+        // QToggle has no error state: the message is displayed under the toggle
+        hasError.value && errorMessage.value
+          ? h('div', { class: 'text-negative text-caption q-mt-xs' }, errorMessage.value)
+          : renderHint(),
       ])
     }
   },
