@@ -11,3 +11,12 @@ if (typeof window !== 'undefined' && !window.matchMedia) {
     dispatchEvent: () => false,
   }) as any
 }
+
+// Quasar >= 2.28 QResizeObserver uses the native ResizeObserver
+if (typeof window !== 'undefined' && !window.ResizeObserver) {
+  window.ResizeObserver = class {
+    observe () {}
+    unobserve () {}
+    disconnect () {}
+  } as any
+}
