@@ -26,8 +26,24 @@ export default defineComponent({
       },
     )
 
+    // a toggle that becomes required (by a rule) while off: its false is cleared, as when turned off;
+    // not when its value changed with the rule (data set by the host, e.g. a saved form loaded),
+    // nor when read-only
+    watch(
+      [() => control.value.required, () => control.value.data],
+      ([required, data], [wasRequired, previous]) => {
+        if (required && !wasRequired && data === false && previous === false && !isReadonly.value) {
+          onChange(false)
+        }
+      },
+    )
+
     const onChange = (value: any) => {
-      controlResult.handleChange(control.value.path, value)
+      // a required toggle must be on, as a required checkbox: turned off, it has no value
+      // and fails the `required` check like an untouched one
+      // null: the off value of a toggle with toggle-indeterminate
+      const cleared = control.value.required && (value === false || value === null)
+      controlResult.handleChange(control.value.path, cleared ? undefined : value)
     }
 
     return () => {
@@ -39,8 +55,10 @@ export default defineComponent({
         ...renderHeader(),
         h(QToggle, {
           ...options.value,
+          // a required toggle without value is displayed off (not indeterminate) and goes on when clicked
+          ...(control.value.required ? { toggleIndeterminate: false } : {}),
           class: isReadonly.value ? 'q-form-readonly' : undefined,
-          modelValue: control.value.data,
+          modelValue: control.value.required ? (control.value.data ?? false) : control.value.data,
           // read-only: no change handler, the toggle keeps its value
           'onUpdate:modelValue': isReadonly.value ? undefined : onChange,
           ...titleAttrs.value,

@@ -13,22 +13,25 @@ element is the text of the toggle and `hint` is displayed under it.
 
 ## A toggle that must be on
 
-Do not express a boolean that must be checked with `const: true` (nor `enum: [true]`): the JSON
-Forms enum tester matches any schema with a `const` or `enum` keyword, whatever its type, and
-its select renderer outranks the toggle renderer. The property is then rendered as a
-[select](#/controls/select) whose options are built from `enum`, which is missing: an empty
-dropdown.
-
-Wrap the constraint in `allOf` instead. The property stays a plain boolean for the renderers,
-so it gets a toggle, and AJV still reports a "must be equal to true" error on it while it is
-off. The toggle has no message area, so the error is only visible in the `errors` model of the
-form (see [validation](#/start/json-form)).
+Add the property to the `required` list of its object. A required toggle must be on, as a
+required checkbox: turned off, it has no value (the property is removed from the data, `false` is
+not stored), so it fails the `required` check like an untouched toggle. The error is displayed
+under the toggle and the label gets its `*`. An optional toggle stores `false` when turned off.
 
 ```json
 {
-  "terms": { "type": "boolean", "title": "I accept the terms", "allOf": [{ "const": true }] }
+  "type": "object",
+  "properties": {
+    "terms": { "type": "boolean", "title": "I accept the terms" }
+  },
+  "required": ["terms"]
 }
 ```
+
+Do not express it with `const: true` (nor `enum: [true]`): the JSON Forms enum tester matches any
+schema with a `const` or `enum` keyword, whatever its type, and its select renderer outranks the
+toggle renderer. The property is then rendered as a [select](#/controls/select) whose options are
+built from `enum`, which is missing: an empty dropdown.
 
 ## Quasar props
 
