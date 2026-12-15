@@ -18,7 +18,7 @@ export default {
     },
   },
   data: {
-    desc: '`true` or `false`. Read-only, the toggle is displayed but ignores clicks.',
+    desc: '`true` or `false`. A required toggle has no value when off (it is displayed off and fails the `required` check). Read-only, the toggle is displayed but ignores clicks.',
     example: '{ "subscribed": true }',
   },
   items: [
